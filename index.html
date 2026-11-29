@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HMSA ExamMark — E-Sheet &amp; E-Marking System</title>
+  <meta name="theme-color" content="#0f4c81" />
+  <link rel="manifest" href="manifest.json" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0a2540;
+      --blue: #0f4c81;
+      --light-blue: #e0f2fe;
+      --accent: #f59e0b;
+      --green: #15803d;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Jameel Noori Nastaliq', 'Noto Nastaliq Urdu', Arial, sans-serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 1.85;
+    }
+    .en, .ltr-box {
+      font-family: Arial, sans-serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .ltr-inline {
+      font-family: Arial, sans-serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+    .math-expr {
+      font-family: Arial, sans-serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      vertical-align: middle;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
+      margin: 0 3px;
+    }
+    .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 4px 2px; font-size: 0.88em; }
+    .frac .den { padding: 2px 4px 0; font-size: 0.88em; }
+
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      color: #fff;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); background: #fff; }
+    .hero-logo { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); background: #fff; margin-bottom: 8px; }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Jameel Noori Nastaliq', 'Noto Nastaliq Urdu', Arial, sans-serif;
+      font-size: 13.5px;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-accent { background: var(--accent); color: #0f172a; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+
+    .container { max-width: 1240px; margin: 18px auto; padding: 0 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(10,37,64,0.05);
+    }
+    .hero { background: linear-gradient(135deg, var(--light-blue), #fef9c3); text-align: center; padding: 30px 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+
+    label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 13.5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: 'Jameel Noori Nastaliq', 'Noto Nastaliq Urdu', Arial, sans-serif;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12.5px; }
+    th, td { border: 1px solid #64748b; padding: 6px 8px; text-align: center; }
+    th { background: #e0f2fe; color: var(--navy); }
+
+    .mod-bar { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+    .mod-btn { background: #e2e8f0; color: var(--navy); }
+    .mod-btn.active { background: var(--blue); color: #fff; }
+
+    .bubble-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
+    .bubble {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 2px solid var(--navy);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: Arial, sans-serif; font-weight: 700; font-size: 12px; cursor: pointer;
+      background: #fff; color: var(--navy);
+    }
+    .bubble.shaded { background: var(--navy); color: #fff; }
+
+    .govt-box { border: 3px solid var(--green); border-radius: 12px; padding: 14px; background: #fff; overflow-x: auto; }
+    .govt-top { background: linear-gradient(90deg, #15803d, #65a30d, #15803d); color: #fff; padding: 8px 12px; border-radius: 8px; text-align: center; margin-bottom: 10px; }
+    .inline-edit { border: none; border-bottom: 1px dashed #334155; background: transparent; padding: 2px 6px; margin: 0; width: auto; min-width: 110px; font-weight: 700; }
+
+    .hidden { display: none !important; }
+    footer { background: var(--navy); color: #f8fafc; text-align: center; padding: 16px; margin-top: 28px; font-size: 13.5px; }
+    @media print {
+      header, .no-print, footer { display: none !important; }
+      body { background: #fff; }
+      .card { border: none; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="no-print">
+  <div class="brand">
+    <img src="logo.png" alt="HMSA Logo" onerror="this.style.display='none'" />
+    <div>
+      <strong class="en" style="font-size:17px;">HMSA ExamMark</strong>
+      <div style="font-size:11.5px;">ای شیٹ، ای مارکنگ اور ڈیجیٹل امتحانی نظام</div>
+    </div>
+  </div>
+  <div style="display:flex; gap:7px; flex-wrap:wrap;">
+    <button class="btn-outline" onclick="showSection('welcomeSec')">ہوم</button>
+    <button class="btn-accent" onclick="startDemo()">ڈیمو شروع کریں</button>
+    <button class="btn-outline" onclick="showSection('authSec')">سائن اپ / لاگ ان</button>
+    <button id="installBtn" class="btn-green hidden">ایپ انسٹال کریں</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- STAGE 1: WELCOME & DEMO -->
+  <section id="welcomeSec">
+    <div class="card hero">
+      <img src="logo.png" alt="HMSA Monogram" class="hero-logo" onerror="this.style.display='none'" />
+      <h1 class="en">HMSA ExamMark</h1>
+      <p style="max-width:780px; margin:0 auto 10px;">
+        سرکاری اور پرائیویٹ اسکولوں کے لیے مکمل ڈیجیٹل امتحانی نظام — PG تا جماعت 12۔ پہلے ڈیمو آزمائیں، پھر اکاؤنٹ اور پیکیج کے ساتھ مکمل استعمال کریں۔
+      </p>
+      <div id="mathPreview" style="margin-bottom:14px; font-size:14px;"></div>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn-accent" style="padding:10px 20px; font-size:15px;" onclick="startDemo()">▶ فری ڈیمو آزمائیں</button>
+        <button class="btn-primary" style="padding:10px 20px; font-size:15px;" onclick="showSection('authSec')">اکاؤنٹ بنائیں / لاگ ان</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2: ACCOUNTS, ROLES & SUBSCRIPTION -->
+  <section id="authSec" class="hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h3>اسکول اکاؤنٹ <span class="en">(School Admin — Headmaster / Principal)</span></h3>
+        <label>ادارے کی نوعیت</label>
+        <select id="accOrgType">
+          <option value="govt">سرکاری اسکول (Government — PECTAA 3-Term)</option>
+          <option value="private">پرائیویٹ اسکول (Private — Editable Card)</option>
+        </select>
+        <label>اسکول کا نام (ضروری)</label>
+        <input type="text" id="accSchoolName" placeholder="اسکول کا نام درج کریں" />
+        <label>ہیڈ ماسٹر / پرنسپل کا نام (ضروری)</label>
+        <input type="text" id="accHeadName" placeholder="نام درج کریں" />
+        <label>ای میل (ضروری)</label>
+        <input type="email" id="accSchoolEmail" class="ltr-box" placeholder="admin@school.edu.pk" />
+        <label>پاس ورڈ (ضروری)</label>
+        <input type="password" id="accSchoolPass" class="ltr-box" placeholder="******" />
+        <label>موبائل نمبر / شہر / لوگو (اختیاری)</label>
+        <input type="text" id="accSchoolMeta" placeholder="موبائل نمبر یا شہر" />
+        <button class="btn-primary" style="width:100%;" onclick="createAcc('school')">اسکول اکاؤنٹ رجسٹر کریں</button>
+      </div>
+
+      <div class="card">
+        <h3>ٹیچر اکاؤنٹ <span class="en">(Subject / Individual Teacher)</span></h3>
+        <label>استاد کا نام (ضروری)</label>
+        <input type="text" id="accTeacherName" placeholder="استاد کا نام" />
+        <label>ای میل (ضروری)</label>
+        <input type="email" id="accTeacherEmail" class="ltr-box" placeholder="teacher@example.com" />
+        <label>پاس ورڈ (ضروری)</label>
+        <input type="password" id="accTeacherPass" class="ltr-box" placeholder="******" />
+        <label>موبائل نمبر / اسکول کا نام (اختیاری)</label>
+        <input type="text" id="accTeacherSchool" placeholder="اسکول کا نام یا نمبر" />
+        <button class="btn-green" style="width:100%;" onclick="createAcc('teacher')">ٹیچر اکاؤنٹ رجسٹر کریں</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE (STAGES 1 TO 6) -->
+  <section id="mainAppSec" class="hidden">
+    <div class="card no-print">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div>
+          <strong id="activeWorkspaceTitle">ڈیمو ورک اسپیس — PG تا جماعت 12</strong>
+          <span id="quotaBadge" class="ltr-inline" style="background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:700;">Quota: 100 / Demo</span>
+        </div>
+        <div id="liveAlert" style="background:#ecfdf5; border-right:4px solid var(--green); padding:6px 12px; border-radius:6px; font-size:13px;">
+          🔔 الرٹ: سسٹم ڈیمو/لائو موڈ میں فعال ہے۔
+        </div>
+      </div>
+
+      <div class="mod-bar">
+        <button class="mod-btn active" id="m-dash" onclick="openMod('dash')">1. ڈیش بورڈ و کلاسز</button>
+        <button class="mod-btn" id="m-designer" onclick="openMod('designer')">2. E-Sheet ڈیزائنر</button>
+        <button class="mod-btn" id="m-marking" onclick="openMod('marking')">3. E-Marking (OMR/AI/دستی)</button>
+        <button class="mod-btn" id="m-cards" onclick="openMod('cards')">4. رپورٹ کارڈز (سرکاری/پرائیویٹ)</button>
+        <button class="mod-btn" id="m-combined" onclick="openMod('combined')">5. کمبائنڈ رزلٹ و آرکائیو</button>
+        <button class="mod-btn" id="m-admin" onclick="openMod('admin')">6. سپر ایڈمن و پیکیجز</button>
+      </div>
+    </div>
+
+    <!-- MODULE 1: DASHBOARD, CLASSES & SUBJECTS -->
+    <div id="mod-dash" class="card">
+      <h3>مرکزی ڈیش بورڈ — سطح، کلاسز اور مضامین</h3>
+      <div class="grid-3">
+        <div>
+          <label>سطح اور کلاس منتخب کریں</label>
+          <select id="selectedClass" onchange="renderAll()">
+            <option>PG (ابتدائی)</option>
+            <option>Nursery (ابتدائی)</option>
+            <option>Prep (ابتدائی)</option>
+            <option>جماعت 1 (پرائمری)</option>
+            <option>جماعت 5 (پرائمری)</option>
+            <option selected>جماعت 7 (مڈل)</option>
+            <option>جماعت 8 (مڈل)</option>
+            <option>جماعت 9 (سیکنڈری)</option>
+            <option>جماعت 10 (سیکنڈری)</option>
+            <option>جماعت 11 (ہائر سیکنڈری)</option>
+            <option>جماعت 12 (ہائر سیکنڈری)</option>
+          </select>
+        </div>
+        <div>
+          <label>نیا مضمون شامل کریں</label>
+          <input type="text" id="newSubName" placeholder="مثلاً: زراعت یا فزکس" />
+        </div>
+        <div>
+          <label>مضمون تفویض برائے استاد</label>
+          <input type="text" id="newSubTeacher" placeholder="استاد کا نام" />
+        </div>
+      </div>
+      <button class="btn-primary" onclick="addSubject()">+ مضمون شامل کریں</button>
+
+      <h4 style="margin-top:16px;">موجودہ مضامین اور تفویض شدہ اساتذہ</h4>
+      <table>
+        <thead>
+          <tr><th>شمار</th><th>مضمون</th><th>استاد</th><th>ٹرم کل</th><th>فائنل کل</th></tr>
+        </thead>
+        <tbody id="subListBody"></tbody>
+      </table>
+    </div>
+
+    <!-- MODULE 2: E-SHEET DESIGNER & PAPER UPLOAD -->
+    <div id="mod-designer" class="card hidden">
+      <h3>E-Sheet ڈیزائنر اور پیپر/اسکین اپلوڈ</h3>
+      <div class="grid-3">
+        <div>
+          <label>شیٹ کی قسم</label>
+          <select id="sheetMode">
+            <option>نام و رول نمبر والی شیٹ</option>
+            <option>خالی امتحانی شیٹ</option>
+          </select>
+        </div>
+        <div>
+          <label>ٹرم / امتحان</label>
+          <select id="sheetTerm">
+            <option>فرسٹ ٹرم</option>
+            <option>مڈ ٹرم</option>
+            <option>فائنل اینڈ آف ایئر ٹرم</option>
+          </select>
+        </div>
+        <div>
+          <label>اسکین شدہ شیٹ یا پیپر (PDF / تصویر) اپلوڈ کریں</label>
+          <input type="file" id="scanUploadInput" accept="image/*,.pdf" onchange="handleScanUpload(event)" style="padding:5px;" />
+        </div>
+      </div>
+
+      <div style="border:1px solid var(--border); border-radius:10px; padding:14px; background:#f8fafc;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+          <strong>امتحانی شیٹ پیش منظر (QR کوڈ + OMR ببلز + تحریری حصہ)</strong>
+          <span class="ltr-inline" style="background:#0a2540; color:#fff; padding:3px 10px; border-radius:6px; font-size:12px;">QR: HMSA-2026-07</span>
+        </div>
+        <div style="margin-top:8px;">طالب علم: <strong id="previewStudentName">احمد رضا</strong> | رول نمبر: <strong class="ltr-inline" id="previewStudentRoll">101</strong> | کلاس: <strong id="previewClass">جماعت 7 (مڈل)</strong></div>
+        <div style="margin-top:8px; font-weight:700;">1. MCQs OMR ببلز (ایک دائرہ مکمل پُر کریں):</div>
+        <div class="bubble-row" id="omrBubbles"></div>
+        <label>2. مختصر / تفصیلی جواب کی جگہ:</label>
+        <textarea rows="2" placeholder="تحریری جواب یا سوال کا خاکہ..."></textarea>
+        <div id="scanPreviewArea"></div>
+        <button class="btn-primary no-print" onclick="window.print()">🖨️ شیٹ پرنٹ / PDF محفوظ کریں</button>
+      </div>
+    </div>
+
+    <!-- MODULE 3: E-MARKING (OMR, OCR, AI ASSISTANCE & TEACHER APPROVAL) -->
+    <div id="mod-marking" class="card hidden">
+      <h3>ڈیجیٹل چیکنگ (E-Marking) — استاد کی حتمی منظوری کے ساتھ</h3>
+      <p style="font-size:13.5px; color:#334155;">
+        اصل اسکین شدہ پیپر محفوظ رہتا ہے؛ سسٹم نشاندہی/معاونت فراہم کرتا ہے اور حتمی نمبر کی منظوری استاد دیتا ہے۔
+      </p>
+      <div class="grid-3">
+        <div>
+          <label>ٹرم منتخب کریں</label>
+          <select id="markTerm" onchange="renderMarking()">
+            <option value="first">فرسٹ ٹرم</option>
+            <option value="mid">مڈ ٹرم</option>
+            <option value="final">فائنل اینڈ آف ایئر ٹرم</option>
+          </select>
+        </div>
+        <div>
+          <label>مضمون منتخب کریں</label>
+          <select id="markSub" onchange="renderMarking()"></select>
+        </div>
+        <div>
+          <label>چیک کرنے والے استاد کا نام</label>
+          <input type="text" id="markTeacher" value="محمد شکیل عباس" />
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>رول نمبر</th><th>طالب علم</th><th>نمبر درج کریں</th><th>AI/OMR معاون نوٹ</th></tr>
+        </thead>
+        <tbody id="markingBody"></tbody>
+      </table>
+      <div style="margin-top:12px;">
+        <button class="btn-green" onclick="approveMarks()">✔ استاد کی حتمی منظوری اور رزلٹ اپلوڈ</button>
+      </div>
+    </div>
+
+    <!-- MODULE 4: REPORT CARDS (GOVERNMENT PECTAA + PRIVATE EDITABLE) -->
+    <div id="mod-cards" class="card hidden">
+      <div class="no-print">
+        <h3>رپورٹ کارڈز — سرکاری (تین ٹرمز) اور پرائیویٹ (ایڈیٹیبل)</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="btn-green" onclick="setReportType('govt')">سرکاری اسکول رپورٹ کارڈ (PECTAA 2026–27)</button>
+          <button class="btn-accent" onclick="setReportType('private')">پرائیویٹ ایڈیٹیبل رپورٹ کارڈ</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>طالب علم منتخب کریں</label>
+            <select id="cardStudentSel" onchange="renderReportCard()"></select>
+          </div>
+          <div style="display:flex; align-items:flex-end; margin-bottom:10px;">
+            <button class="btn-primary" onclick="window.print()">🖨️ رپورٹ کارڈ پرنٹ / PDF</button>
+          </div>
+        </div>
+
+        <div id="privEditPanel" class="hidden" style="background:#fffbeb; border:1px solid #fcd34d; padding:12px; border-radius:10px; margin-bottom:12px;">
+          <strong>پرائیویٹ ادارہ ایڈیٹنگ:</strong>
+          <div class="grid-3" style="margin-top:8px;">
+            <div><label>ادارے کا نام</label><input type="text" id="pNameInput" value="الائیڈ ماڈل ہائی اسکول" oninput="renderReportCard()" /></div>
+            <div><label>ٹیگ لائن / سیشن</label><input type="text" id="pTagInput" value="معیاری تعلیم | تعلیمی سال 2026–27" oninput="renderReportCard()" /></div>
+            <div><label>لوگو اپلوڈ کریں</label><input type="file" accept="image/*" onchange="uploadPrivLogo(event)" style="padding:5px;" /></div>
+          </div>
+        </div>
+      </div>
+      <div id="reportCardRender"></div>
+    </div>
+
+    <!-- MODULE 5: COMBINED RESULT & ARCHIVE -->
+    <div id="mod-combined" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <div>
+          <h3>مشترکہ رزلٹ شیٹ (Combined Result) و سابقہ ریکارڈ (Archive)</h3>
+          <select id="combTerm" onchange="renderCombined()" style="width:auto; display:inline-block;">
+            <option value="first">فرسٹ ٹرم</option>
+            <option value="mid">مڈ ٹرم</option>
+            <option value="final">فائنل ٹرم</option>
+          </select>
+        </div>
+        <button class="btn-primary no-print" onclick="saveArchiveSnapshot()">📁 سابقہ ریکارڈ (Archive) میں محفوظ کریں</button>
+      </div>
+      <table>
+        <thead id="combHead"></thead>
+        <tbody id="combBody"></tbody>
+      </table>
+      <div id="archiveLog" style="margin-top:12px; font-size:13px; color:#334155;"></div>
+    </div>
+
+    <!-- MODULE 6: SUPER ADMIN & SUBSCRIPTION QUOTAS -->
+    <div id="mod-admin" class="card hidden">
+      <h3>سپر ایڈمن کنٹرول، پرائیویسی اور سبسکرپشن کوٹہ</h3>
+      <p style="font-size:13px; color:#334155;">
+        پرائیویسی شرط: ہر اسکول کا ڈیٹا الگ اور نجی رہتا ہے؛ مرکزی ایڈمن صرف اکاؤنٹ، پیکیج اور چیکنگ کوٹہ (Basic 100 / Standard 200 / Premium 500) کا انتظام کرتا ہے۔
+      </p>
+      <table>
+        <thead>
+          <tr><th>اسکول / اکاؤنٹ</th><th>نوعیت</th><th>پیکیج / کوٹہ</th><th>عمل</th></tr>
+        </thead>
+        <tbody id="adminRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<footer class="no-print">
+  <div><strong class="ltr-inline">Developed by: H.M. Shakeel Abbas (GHS 40A/4L, Okara)</strong></div>
+  <div style="margin-top:4px;"><strong class="ltr-inline">Founder: H.M. Shakeel Abbas — HMSA ExamMark</strong></div>
+</footer>
+
+<script>
+  function frac(n, d) { return `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`; }
+  function ltr(v) { return `<span class="ltr-inline">${v}</span>`; }
+  document.getElementById("mathPreview").innerHTML =
+    `ریاضی کسر و بائی ڈائریکشنل مثال: <span class="math-expr">${frac("a", "b")} + ${frac("c", "d")} = ${frac("ad + bc", "bd")}</span>`;
+
+  let reportType = "govt";
+  let privLogo = "logo.png";
+  const archives = [];
+
+  const db = {
+    schoolName: "گورنمنٹ ہائی سکول 40A/4L اوکاڑہ",
+    district: "اوکاڑہ",
+    subjects: [
+      { id: "eng", sr: 1, name: "انگریزی", tMax: 50, fMax: 100, teacher: "محمد شکیل عباس" },
+      { id: "urdu", sr: 2, name: "اردو", tMax: 50, fMax: 100, teacher: "عبد الرشید قیصر" },
+      { id: "math", sr: 3, name: "ریاضی", tMax: 50, fMax: 100, teacher: "محمد کاشف" },
+      { id: "sci", sr: 4, name: "جنرل سائنس", tMax: 50, fMax: 100, teacher: "محمد شکیل عباس" },
+      { id: "isl", sr: 5, name: "اسلامیات", tMax: 50, fMax: 100, teacher: "محمد عارف" },
+      { id: "comp", sr: 6, name: "کمپیوٹر سائنس", tMax: 50, fMax: 100, teacher: "محمد انتظار انور" }
+    ],
+    students: [
+      {
+        roll: "101", name: "احمد رضا", father: "محمد اکرم", bform: "35302-1111111-1", dob: "10-04-2014",
+        marks: {
+          first: { eng: 42, urdu: 40, math: 45, sci: 41, isl: 43, comp: 44 },
+          mid:   { eng: 43, urdu: 41, math: 46, sci: 42, isl: 44, comp: 45 },
+          final: { eng: 86, urdu: 82, math: 91, sci: 84, isl: 88, comp: 90 }
+        }
+      },
+      {
+        roll: "102", name: "علی حسن", father: "محمد صدیق", bform: "35302-2222222-3", dob: "18-07-2014",
+        marks: {
+          first: { eng: 35, urdu: 36, math: 34, sci: 37, isl: 38, comp: 36 },
+          mid:   { eng: 36, urdu: 37, math: 35, sci: 38, isl: 39, comp: 37 },
+          final: { eng: 72, urdu: 74, math: 70, sci: 76, isl: 78, comp: 75 }
+        }
+      }
+    ],
+    orgs: [
+      { name: "گورنمنٹ ہائی سکول 40A/4L اوکاڑہ", type: "Government School", plan: "Premium (500)" },
+      { name: "الائیڈ ماڈل ہائی اسکول", type: "Private School", plan: "Demo Trial" },
+      { name: "محمد شکیل عباس (انفرادی)", type: "Individual Teacher", plan: "Basic (100)" }
+    ]
+  };
+
+  function showSection(id) {
+    ["welcomeSec", "authSec", "mainAppSec"].forEach(s => document.getElementById(s).classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+  }
+
+  function startDemo() {
+    showSection("mainAppSec");
+    buildOmrBubbles();
+    renderAll();
+  }
+
+  function createAcc(role) {
+    if (role === "school") {
+      const n = document.getElementById("accSchoolName").value.trim();
+      const t = document.getElementById("accOrgType").value;
+      if (!n) return alert("اسکول کا نام درج کریں۔");
+      db.schoolName = n;
+      reportType = t;
+      if (t === "private") document.getElementById("pNameInput").value = n;
+      db.orgs.unshift({ name: n, type: t === "govt" ? "Government School" : "Private School", plan: "Basic (100)" });
+    } else {
+      const tn = document.getElementById("accTeacherName").value.trim();
+      if (!tn) return alert("استاد کا نام درج کریں۔");
+      db.orgs.unshift({ name: tn, type: "Individual Teacher", plan: "Basic (100)" });
+    }
+    document.getElementById("activeWorkspaceTitle").textContent = db.schoolName;
+    startDemo();
+  }
+
+  function openMod(m) {
+    ["dash", "designer", "marking", "cards", "combined", "admin"].forEach(k => {
+      document.getElementById("mod-" + k).classList.add("hidden");
+      document.getElementById("m-" + k).classList.remove("active");
+    });
+    document.getElementById("mod-" + m).classList.remove("hidden");
+    document.getElementById("m-" + m).classList.add("active");
+    renderAll();
+  }
+
+  function addSubject() {
+    const name = document.getElementById("newSubName").value.trim();
+    const teacher = document.getElementById("newSubTeacher").value.trim() || "مقررہ استاد";
+    if (!name) return alert("مضمون کا نام لکھیں۔");
+    const id = "sub_" + Date.now();
+    db.subjects.push({ id, sr: db.subjects.length + 1, name, tMax: 50, fMax: 100, teacher });
+    db.students.forEach(st => {
+      st.marks.first[id] = 0; st.marks.mid[id] = 0; st.marks.final[id] = 0;
+    });
+    document.getElementById("newSubName").value = "";
+    renderAll();
+  }
+
+  function buildOmrBubbles() {
+    const box = document.getElementById("omrBubbles");
+    box.innerHTML = [1, 2, 3, 4].map(q =>
+      `<div style="margin-left:14px;"><span class="ltr-inline">Q${q}:</span> ` +
+      ["A", "B", "C", "D"].map(opt =>
+        `<span class="bubble" onclick="this.classList.toggle('shaded')">${opt}</span>`
+      ).join("") + `</div>`
+    ).join("");
+  }
+
+  function handleScanUpload(e) {
+    const f = e.target.files[0];
+    if (!f) return;
+    document.getElementById("scanPreviewArea").innerHTML =
+      `<div style="margin-top:8px; font-size:13px; color:#15803d;">✔ اسکین/پیپر فائل منسلک: ${ltr(f.name)} (اصل کاپی محفوظ، ڈیجیٹل نشاندہی فعال)</div>`;
+  }
+
+  function gradeFromPct(p) {
+    if (p >= 80) return "A+";
+    if (p >= 70) return "A";
+    if (p >= 60) return "B";
+    if (p >= 50) return "C";
+    if (p >= 40) return "D";
+    if (p >= 33) return "E";
+    return "F";
+  }
+
+  function renderAll() {
+    document.getElementById("previewClass").textContent = document.getElementById("selectedClass").value;
+    document.getElementById("subListBody").innerHTML = db.subjects.map(s => `
+      <tr><td>${ltr(s.sr)}</td><td><strong>${s.name}</strong></td><td>${s.teacher}</td><td>${ltr(s.tMax)}</td><td>${ltr(s.fMax)}</td></tr>
+    `).join("");
+
+    const sel = document.getElementById("markSub");
+    const cur = sel.value || db.subjects[0].id;
+    sel.innerHTML = db.subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+    sel.value = cur;
+
+    const cSel = document.getElementById("cardStudentSel");
+    const cCur = cSel.value || "0";
+    cSel.innerHTML = db.students.map((st, i) => `<option value="${i}">${st.roll} — ${st.name}</option>`).join("");
+    cSel.value = cCur;
+
+    renderMarking();
+    renderReportCard();
+    renderCombined();
+    renderAdmin();
+  }
+
+  function renderMarking() {
+    const term = document.getElementById("markTerm").value;
+    const subId = document.getElementById("markSub").value;
+    const sObj = db.subjects.find(x => x.id === subId);
+    const maxV = term === "final" ? sObj.fMax : sObj.tMax;
+
+    document.getElementById("markingBody").innerHTML = db.students.map((st, idx) => {
+      const val = Number(st.marks[term][subId] || 0);
+      return `<tr>
+        <td>${ltr(st.roll)}</td>
+        <td><strong>${st.name}</strong></td>
+        <td>
+          <input type="number" min="0" max="${maxV}" value="${val}" class="ltr-inline"
+            style="margin:0; width:85px; text-align:center;"
+            onchange="db.students[${idx}].marks['${term}']['${subId}']=Number(this.value)||0; renderReportCard(); renderCombined();" />
+          ${frac(val, maxV)}
+        </td>
+        <td>غلطی/معاونت کی نشاندہی تیار — حتمی منظوری استاد کی</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function approveMarks() {
+    const tName = document.getElementById("markTeacher").value || "استاد";
+    const sName = db.subjects.find(x => x.id === document.getElementById("markSub").value).name;
+    document.getElementById("liveAlert").innerHTML =
+      `🔔 الرٹ: ${tName} نے <strong>${sName}</strong> کے نمبرز منظور کر کے اپلوڈ کر دیے؛ رپورٹ کارڈ اور مشترکہ رزلٹ اپڈیٹ ہو گئے۔`;
+    renderAll();
+  }
+
+  function setReportType(type) {
+    reportType = type;
+    document.getElementById("privEditPanel").classList.toggle("hidden", type !== "private");
+    renderReportCard();
+  }
+
+  function uploadPrivLogo(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = ev => { privLogo = ev.target.result; renderReportCard(); };
+    r.readAsDataURL(file);
+  }
+
+  function renderReportCard() {
+    const idx = Number(document.getElementById("cardStudentSel")?.value) || 0;
+    const st = db.students[idx];
+    if (!st) return;
+    document.getElementById("previewStudentName").textContent = st.name;
+    document.getElementById("previewStudentRoll").textContent = st.roll;
+    const klass = document.getElementById("selectedClass").value;
+
+    if (reportType === "private") {
+      const pName = document.getElementById("pNameInput").value || "پرائیویٹ ادارہ";
+      const pTag = document.getElementById("pTagInput").value || "";
+      let tMax = 0, tObt = 0;
+      const rows = db.subjects.map(s => {
+        const m = Number(st.marks.final[s.id] || 0);
+        tMax += s.fMax; tObt += m;
+        return `<tr><td>${ltr(s.sr)}</td><td><strong>${s.name}</strong></td><td>${ltr(s.fMax)}</td><td>${frac(m, s.fMax)}</td><td><strong class="ltr-inline">${gradeFromPct((m/s.fMax)*100)}</strong></td></tr>`;
+      }).join("");
+      const pct = ((tObt / tMax) * 100).toFixed(1);
+      document.getElementById("reportCardRender").innerHTML = `
+        <div class="govt-box" style="border-color:var(--blue);">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--blue); padding-bottom:8px; margin-bottom:10px;">
+            <img src="${privLogo}" style="width:62px; height:62px; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'" />
+            <div style="text-align:center;">
+              <h3 style="margin:0; color:var(--blue);">${pName}</h3>
+              <div style="font-size:12.5px;">${pTag}</div>
+            </div>
+            <div><strong>${klass}</strong></div>
+          </div>
+          <div style="margin-bottom:8px; font-weight:700;">
+            طالب علم: <input class="inline-edit" value="${st.name}" onchange="db.students[${idx}].name=this.value" />
+            رول نمبر: <input class="inline-edit ltr-inline" value="${st.roll}" onchange="db.students[${idx}].roll=this.value" />
+          </div>
+          <table><thead><tr><th>شمار</th><th>مضمون</th><th>کل</th><th>حاصل کردہ</th><th>گریڈ</th></tr></thead><tbody>${rows}</tbody></table>
+          <div style="margin-top:10px; font-weight:700;">کل میزان: ${frac(tObt, tMax)} | فیصد: ${ltr(pct + "%")} | گریڈ: <span class="ltr-inline">${gradeFromPct(pct)}</span></div>
+        </div>`;
+      return;
+    }
+
+    let fMax = 0, fObt = 0, mMax = 0, mObt = 0, fnMax = 0, fnObt = 0;
+    const rows = db.subjects.map(s => {
+      const m1 = Number(st.marks.first[s.id] || 0);
+      const m2 = Number(st.marks.mid[s.id] || 0);
+      const m3 = Number(st.marks.final[s.id] || 0);
+      fMax += s.tMax; fObt += m1;
+      mMax += s.tMax; mObt += m2;
+      fnMax += s.fMax; fnObt += m3;
+      return `<tr>
+        <td><strong class="ltr-inline">${gradeFromPct((m1/s.tMax)*100)}</strong></td><td>${frac(m1, s.tMax)}</td><td>${ltr(s.tMax)}</td><td><strong>${s.name}</strong></td><td>${ltr(s.sr)}</td>
+        <td><strong class="ltr-inline">${gradeFromPct((m2/s.tMax)*100)}</strong></td><td>${frac(m2, s.tMax)}</td><td>${ltr(s.tMax)}</td><td>${ltr(s.sr)}</td>
+        <td><strong class="ltr-inline">${gradeFromPct((m3/s.fMax)*100)}</strong></td><td>${frac(m3, s.fMax)}</td><td>${ltr(s.fMax)}</td><td>${ltr(s.sr)}</td>
+      </tr>`;
+    }).join("");
+
+    document.getElementById("reportCardRender").innerHTML = `
+      <div class="govt-box">
+        <div class="govt-top">
+          <h3 style="margin:0;">رپورٹ کارڈ برائے تعلیمی سال ${ltr("2026-27")} — <span class="ltr-inline">PECTAA</span></h3>
+        </div>
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px; font-weight:700;">
+          <div>اسکول کا نام: <input class="inline-edit" value="${db.schoolName}" onchange="db.schoolName=this.value" /></div>
+          <div>ضلع: <input class="inline-edit" value="${db.district}" onchange="db.district=this.value" /></div>
+          <div>تاریخ: <input class="inline-edit ltr-inline" value="29-11-2026" /></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; font-weight:700;">
+          <div>نام طالب علم: <input class="inline-edit" value="${st.name}" onchange="db.students[${idx}].name=this.value" /></div>
+          <div>ولدیت: <input class="inline-edit" value="${st.father}" onchange="db.students[${idx}].father=this.value" /></div>
+          <div>ب فارم: <input class="inline-edit ltr-inline" value="${st.bform}" onchange="db.students[${idx}].bform=this.value" /></div>
+          <div>جماعت: <input class="inline-edit" value="${klass}" /></div>
+          <div>رول نمبر: <input class="inline-edit ltr-inline" value="${st.roll}" onchange="db.students[${idx}].roll=this.value" /></div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th colspan="5" style="background:#16a34a; color:#fff;">فرسٹ ٹرم (مضامین میں کارکردگی)</th>
+              <th colspan="4" style="background:#0284c7; color:#fff;">مڈ ٹرم (مضامین میں کارکردگی)</th>
+              <th colspan="4" style="background:#1e3a8a; color:#fff;">فائنل اینڈ آف ایئر ٹرم (مضامین میں کارکردگی)</th>
+            </tr>
+            <tr>
+              <th>گریڈ</th><th>حاصل کردہ</th><th>کل</th><th>مضامین</th><th>شمار</th>
+              <th>گریڈ</th><th>حاصل کردہ</th><th>کل</th><th>شمار</th>
+              <th>گریڈ</th><th>حاصل کردہ</th><th>کل</th><th>شمار</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows}
+            <tr style="background:#f1f5f9; font-weight:700;">
+              <td>${ltr(gradeFromPct((fObt/fMax)*100))}</td><td>${frac(fObt, fMax)}</td><td>${ltr(fMax)}</td><td colspan="2">مجموعی نتیجہ</td>
+              <td>${ltr(gradeFromPct((mObt/mMax)*100))}</td><td>${frac(mObt, mMax)}</td><td>${ltr(mMax)}</td><td>نتیجہ</td>
+              <td>${ltr(gradeFromPct((fnObt/fnMax)*100))}</td><td>${frac(fnObt, fnMax)}</td><td>${ltr(fnMax)}</td><td>نتیجہ</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; margin-top:16px; font-weight:700;">
+          <div>کلاس ٹیچر کے تاثرات: ______________________</div>
+          <div>دستخط کلاس ٹیچر: ______________________</div>
+          <div>دستخط سربراہ ادارہ: ______________________</div>
+        </div>
+      </div>`;
+  }
+
+  function renderCombined() {
+    const term = document.getElementById("combTerm").value;
+    const key = term === "final" ? "fMax" : "tMax";
+    const totMax = db.subjects.reduce((a, b) => a + b[key], 0);
+    document.getElementById("combHead").innerHTML = `<tr>
+      <th>رول نمبر</th><th>نام</th>
+      ${db.subjects.map(s => `<th>${s.name} ${ltr("(" + s[key] + ")")}</th>`).join("")}
+      <th>کل ${ltr("(" + totMax + ")")}</th><th>فیصد</th><th>گریڈ</th>
+    </tr>`;
+    document.getElementById("combBody").innerHTML = db.students.map(st => {
+      let obt = 0;
+      const cells = db.subjects.map(s => {
+        const m = Number(st.marks[term][s.id] || 0);
+        obt += m;
+        return `<td>${frac(m, s[key])}</td>`;
+      }).join("");
+      const pct = ((obt / totMax) * 100).toFixed(1);
+      return `<tr><td>${ltr(st.roll)}</td><td><strong>${st.name}</strong></td>${cells}<td><strong>${frac(obt, totMax)}</strong></td><td>${ltr(pct + "%")}</td><td><strong class="ltr-inline">${gradeFromPct(pct)}</strong></td></tr>`;
+    }).join("");
+  }
+
+  function saveArchiveSnapshot() {
+    const stamp = new Date().toLocaleString("en-GB");
+    archives.unshift(`محفوظ شدہ ریکارڈ — ${document.getElementById("selectedClass").value} (${ltr(stamp)})`);
+    document.getElementById("archiveLog").innerHTML = "<strong>آرکائیو ریکارڈ:</strong><br>" + archives.join("<br>");
+  }
+
+  function renderAdmin() {
+    document.getElementById("adminRows").innerHTML = db.orgs.map((o, i) => `
+      <tr>
+        <td><strong>${o.name}</strong></td>
+        <td>${ltr(o.type)}</td>
+        <td>${ltr(o.plan)}</td>
+        <td><button class="btn-primary" onclick="db.orgs[${i}].plan='Standard (200)'; renderAdmin();">Standard فعال کریں</button></td>
+      </tr>
+    `).join("");
+  }
+
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(() => {}); }
+  let deferredPrompt;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault(); deferredPrompt = e;
+    document.getElementById("installBtn").classList.remove("hidden");
+  });
+  document.getElementById("installBtn").addEventListener("click", async () => {
+    if (!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt = null;
+  });
+</script>
+</body>
+</html>
