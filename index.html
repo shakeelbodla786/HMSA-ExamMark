@@ -267,9 +267,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
   <p>Complete Examination and Result Management Platform</p>
   <p class="urdu-text">سرکاری اور پرائیویٹ اسکولوں کے لیے ڈیجیٹل امتحانی نظام</p>
   <div class="landing-buttons">
-   <button class="btn gold" onclick="showAuth('signup')">Create School Account</button>
-   <button class="btn" onclick="showAuth('login')">Login</button>
-   <button class="btn light" onclick="enterDemo()">Explore Demo</button>
+  <button class="btn" onclick="showAuth('login')">Login</button>
+<button class="btn light" onclick="enterDemo()">Explore Demo</button>
+<button class="btn" style="background:#16834a;color:white;" onclick="enterSchoolAdminDemo()">School Admin Demo Login</button>
   </div>
   <div class="muted" style="margin-top:25px;line-height:1.9">Developed by: H.M. Shakeel Abbas<br><span style="font-weight:600;letter-spacing:.3px">GHS 40A/4L, Okara</span></div>
  </div>
@@ -438,7 +438,11 @@ function enterDemo(){
  renderNavigation();
  goHome();
 }
-
+function enterSchoolAdminDemo(){
+    role = "school";
+    currentPage = "dashboard";
+    enterDemo();
+ }
 const commonPages=[
  ["dashboard","Dashboard"],
  ["students","Students"],
