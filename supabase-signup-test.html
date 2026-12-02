@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HMSA ExamSuite - Signup Test</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;
+  font-family:Arial,sans-serif;
+  background:#eef2f7;color:#172554;
+}
+.container{
+  max-width:480px;margin:35px auto;
+  background:white;padding:25px;
+  border-radius:18px;
+  box-shadow:0 5px 25px #0001;
+}
+h2{text-align:center;color:#123b70}
+p{text-align:center;color:#52647b}
+input{
+  width:100%;padding:13px;margin:8px 0;
+  border:1px solid #ccd5e1;border-radius:9px;
+  font-size:16px;
+}
+button{
+  width:100%;padding:13px;margin:7px 0;
+  border:0;border-radius:9px;
+  background:#164e86;color:white;
+  font-size:16px;font-weight:bold;
+  cursor:pointer;
+}
+button.secondary{background:#16805d}
+button.light{background:#e8eef6;color:#173b65}
+#message{
+  margin-top:15px;padding:12px;
+  border-radius:8px;background:#f0f4f8;
+  line-height:1.7;white-space:pre-wrap;
+}
+.note{
+  font-size:13px;line-height:1.8;
+  background:#fff8df;padding:12px;
+  border-radius:9px;margin-top:15px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>HMSA ExamSuite</h2>
+<p>Supabase Registration Test</p>
+
+<input id="name" type="text" placeholder="اپنا نام لکھیں">
+<input id="email" type="email" placeholder="Email Address">
+<input id="password" type="password" placeholder="Password (کم از کم 8 حروف)">
+
+<button onclick="signup()">Create Test Account</button>
+<button class="secondary" onclick="login()">Login</button>
+<button class="light" onclick="resendEmail()">Resend Verification Email</button>
+<button class="light" onclick="checkSession()">Check Login Status</button>
+<button class="light" onclick="logout()">Logout</button>
+
+<div id="message">اپنی معلومات درج کرکے ٹیسٹ شروع کریں۔</div>
+
+<div class="note">
+<strong>نوٹ:</strong> یہ صرف عام ٹیسٹ صارف کا اکاؤنٹ بنائے گا۔
+اس سے کسی کو Admin یا Super Admin کے اختیارات نہیں ملیں گے۔
+</div>
+</div>
+
+<script>
+// اپنی Supabase معلومات یہاں درج کریں
+const SUPABASE_URL ="https://hzvdczymfvkeiyvkwbyc.supabase.co";
+const SUPABASE_KEY ="sb_publishable_l-6YTG3EzqurzPtbF0n7gw_wNPat1gz";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+function showMessage(text){
+  document.getElementById("message").textContent = text;
+}
+
+function getEmail(){
+  return document.getElementById("email").value.trim();
+}
+
+function getPassword(){
+  return document.getElementById("password").value;
+}
+
+async function signup(){
+  const name = document.getElementById("name").value.trim();
+  const email = getEmail();
+  const password = getPassword();
+
+  if(!name || !email || !password){
+    showMessage("براہ کرم نام، ای میل اور پاس ورڈ درج کریں۔");
+    return;
+  }
+
+  if(password.length < 8){
+    showMessage("پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے۔");
+    return;
+  }
+
+  try{
+    showMessage("اکاؤنٹ بنایا جا رہا ہے...");
+
+    const {data,error} = await client.auth.signUp({
+      email,
+      password,
+      options:{
+        data:{display_name:name},
+        emailRedirectTo:window.location.href.split("?")[0]
+      }
+    });
+
+    if(error) throw error;
+
+    if(data.session){
+      showMessage("اکاؤنٹ بن گیا اور سیشن فعال ہے۔");
+    }else{
+      showMessage(
+        "رجسٹریشن کی درخواست کامیاب ہوگئی!\n\n" +
+        "اپنی ای میل Inbox کھولیں اور Verification Link پر کلک کریں۔\n" +
+        "اگر ای میل نہ ملے تو Spam/Junk فولڈر بھی دیکھیں۔"
+      );
+    }
+  }catch(error){
+    showMessage("رجسٹریشن میں مسئلہ:\n"+error.message);
+  }
+}
+
+async function login(){
+  const email = getEmail();
+  const password = getPassword();
+
+  if(!email || !password){
+    showMessage("ای میل اور پاس ورڈ درج کریں۔");
+    return;
+  }
+
+  try{
+    const {data,error} = await client.auth.signInWithPassword({
+      email,password
+    });
+
+    if(error) throw error;
+
+    showMessage("Login کامیاب!\nای میل: "+data.user.email);
+  }catch(error){
+    showMessage("Login میں مسئلہ:\n"+error.message);
+  }
+}
+
+async function resendEmail(){
+  const email = getEmail();
+
+  if(!email){
+    showMessage("پہلے اپنی ای میل درج کریں۔");
+    return;
+  }
+
+  try{
+    const {error} = await client.auth.resend({
+      type:"signup",
+      email,
+      options:{
+        emailRedirectTo:window.location.href.split("?")[0]
+      }
+    });
+
+    if(error) throw error;
+
+    showMessage("Verification Email دوبارہ بھیج دی گئی ہے۔");
+  }catch(error){
+    showMessage("ای میل بھیجنے میں مسئلہ:\n"+error.message);
+  }
+}
+
+async function checkSession(){
+  try{
+    const {data,error} = await client.auth.getSession();
+    if(error) throw error;
+
+    if(data.session){
+      showMessage("Login فعال ہے:\n"+data.session.user.email);
+    }else{
+      showMessage("اس وقت کوئی صارف Login نہیں ہے۔");
+    }
+  }catch(error){
+    showMessage(error.message);
+  }
+}
+
+async function logout(){
+  try{
+    const {error} = await client.auth.signOut();
+    if(error) throw error;
+    showMessage("Logout کامیاب ہوگیا۔");
+  }catch(error){
+    showMessage("Logout میں مسئلہ:\n"+error.message);
+  }
+}
+</script>
+</body>
+</html>
